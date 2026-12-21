@@ -6,21 +6,28 @@ on:
   push:
   schedule:
     - cron: '0 6 * * *'
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
   build:
 
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ['3.7', '3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        python: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
 
     steps:
 
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
+        with:
+          # setuptools-scm needs the tags to derive the version
+          fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
 
@@ -29,9 +36,9 @@ jobs:
 
       - name: Run syntax checker using Tox
         run: tox -e lint
-        # Skip linting on EOL and newer Python version because the pre-commit
-        # actions required supported versions.
-        if: ${{ matrix.python != '3.6' && matrix.python != '3.14' }}
+        # Skip linting on the newest Python version because the pre-commit
+        # hooks may not support it yet.
+        if: ${{ matrix.python != '3.14' }}
 
       - name: Run Tox
         # Run tox using the version of Python in `PATH`
@@ -39,3 +46,27 @@ jobs:
 
       - name: Run type hint checks
         run: tox -e mypy
+
+  docker-build:
+
+    runs-on: ubuntu-latest
+    steps:
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          platforms: linux/amd64
+          tags: salt-lint:ci
+
+      - name: Smoke test image
+        run: docker run --rm salt-lint:ci --version

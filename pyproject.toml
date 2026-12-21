@@ -1,6 +1,7 @@
 [build-system]
 requires = [
   "setuptools >= 65.3.0",
+  "setuptools-scm >= 8",
 ]
 build-backend = "setuptools.build_meta"
 
@@ -9,7 +10,7 @@ dynamic = ["version"]
 name = "salt-lint"
 description = "A command-line utility that checks for best practices in SaltStack."
 readme = "README.md"
-requires-python = ">=3.7"
+requires-python = ">=3.8"
 authors = [
   {name = "Roald Nefs", email = "roald.nefs@warpnet.nl"},
 ]
@@ -29,7 +30,6 @@ classifiers = [
   "License :: OSI Approved :: MIT License",
   "Programming Language :: Python",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.7",
   "Programming Language :: Python :: 3.8",
   "Programming Language :: Python :: 3.9",
   "Programming Language :: Python :: 3.10",
@@ -55,7 +55,8 @@ homepage = "https://github.com/warpnet/salt-lint"
 documentation = "https://salt-lint.readthedocs.io/en/latest/"
 repository = "https://github.com/warpnet/salt-lint"
 issues = "https://github.com/warpnet/salt-lint/issues"
-changelog = "https://raw.githubusercontent.com/warpnet/salt-lint/main/CHANGELOG.md"
+changelog = "https://github.com/warpnet/salt-lint/releases"
 
-[tool.setuptools.dynamic]
-version = {attr = "saltlint.__version__"}
+[tool.setuptools_scm]
+version_file = "saltlint/_version.py"
+fallback_version = "0.0.0"

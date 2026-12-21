@@ -1,23 +1,26 @@
-FROM alpine:3.22 as builder
+FROM alpine:3.22 AS builder
 
 # hadolint ignore=DL3018
 RUN set -eux \
  && apk add --no-cache \
- bash gcc \
- python3 python3-dev py3-pip
+ bash gcc git \
+ python3 python3-dev
 
 WORKDIR /src
 
 COPY . /src/
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+# Release version from CI; when empty, setuptools-scm reads it from .git.
+ARG VERSION=""
 RUN set -eux \
- && python3 -m pip install --break-system-packages . \
- && salt-lint --version \
- && find /usr/lib/ -name '__pycache__' -print0 | xargs -0 -n1 rm -rf \
- && find /usr/lib/ -name '*.pyc' -print0 | xargs -0 -n1 rm -rf
+ && if [ -n "${VERSION}" ]; then export SETUPTOOLS_SCM_PRETEND_VERSION="${VERSION}"; fi \
+ && python3 -m venv /opt/venv \
+ && /opt/venv/bin/pip install --no-cache-dir . \
+ && /opt/venv/bin/salt-lint --version \
+ && find /opt/venv -name '__pycache__' -print0 | xargs -0 -n1 rm -rf
 
 
-FROM alpine:3.22 as production
+FROM alpine:3.22 AS production
 LABEL maintainer="info@warpnet.nl" \
       repo="https://github.com/warpnet/salt-lint"
 # hadolint ignore=DL3018
@@ -26,11 +29,10 @@ RUN set -eux \
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN set -eux \
  && find /usr/lib/ -name '__pycache__' -print0 | xargs -0 -n1 rm -rf \
- && find /usr/lib/ -name '*.pyc' -print0 | xargs -0 -n1 rm -rf \
  && addgroup -S -g 800 linter \
  && adduser -S -u 800 -S -H -D -G linter linter
-COPY --from=builder /usr/lib/python3.12/site-packages/ /usr/lib/python3.12/site-packages/
-COPY --from=builder /usr/bin/salt-lint /usr/bin/salt-lint
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:${PATH}"
 WORKDIR /data
 USER linter
 ENTRYPOINT ["salt-lint"]

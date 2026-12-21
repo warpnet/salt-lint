@@ -66,3 +66,52 @@ git push -u origin add-cool-feature
 9. Salt-lint project members will review your pull request and automated tests will run on it.
 
 Feel free to raise issues in the repo if you don't feel able to contribute a code fix.
+
+## Releasing and dependency updates
+
+Releases are fully automated. Every push to `main` runs the tests and then
+[semantic-release](https://semantic-release.gitbook.io/), which picks the next
+version from the commit messages since the last tag:
+
+| Commit type | Release |
+|---|---|
+| `feat:` | minor (`0.10.0` → `0.11.0`) |
+| `fix:` | patch (`0.10.0` → `0.10.1`) |
+| `feat!:`, `fix!:` or a `BREAKING CHANGE:` footer | major |
+| anything else (`chore:`, `docs:`, `ci:`, ...) | no release |
+
+Pull requests are squash merged, so **the pull request title becomes the commit
+message** and must follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+
+A release creates a `vX.Y.Z` tag and GitHub Release, publishes to PyPI and
+pushes the `vX.Y.Z` and `latest` Docker images. Every push to `main` also
+pushes the `edge` image. The version is derived from git tags by
+`setuptools-scm`; never edit it by hand.
+
+[Renovate](https://docs.renovatebot.com/) (the hosted Mend Renovate app, configured
+in `renovate.json`) automatically merges every update once the required checks pass. Updates wait
+until they are 3 days old. Base image updates are committed as `fix(docker)`
+and so produce a release; other updates are `chore(deps)` and do not.
+
+### GitHub settings
+
+These are one-time settings for repository admins:
+
+1. **Renovate**: in the organization settings, open **Installed GitHub Apps →
+   Renovate → Configure** and add `salt-lint` under **Repository access**.
+2. **Settings → Secrets and variables → Actions**: keep the existing
+   `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` secrets.
+3. **Settings → General → Pull Requests**: enable **Allow auto-merge** and
+   **Allow squash merging** with the default commit message set to
+   **Pull request title**.
+4. **Settings → Rules → Rulesets**: add a ruleset for `main` that requires
+   these status checks to pass: `build (3.8)`, `build (3.9)`, `build (3.10)`,
+   `build (3.11)`, `build (3.12)`, `build (3.13)`, `build (3.14)` and
+   `docker-build`. Without required checks, auto-merge merges immediately.
+5. **Settings → Environments → `pypi`**: if it has deployment branch or tag
+   rules, allow the `main` branch. Publishing now runs from `main`, not from a
+   tag.
+6. **PyPI → salt-lint → Publishing**: the trusted publisher must still be
+   workflow `release.yml` with environment `pypi`.
+7. **Settings → Actions → General → Workflow permissions** can stay read-only;
+   the workflows request the permissions they need.

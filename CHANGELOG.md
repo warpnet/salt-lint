@@ -3,7 +3,11 @@ All notable changes in **salt-lint** are documented below.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+**From v0.10.0 onward, release notes are published on [GitHub Releases](https://github.com/warpnet/salt-lint/releases).** The entries below are kept for history.
+
+## [0.10.0]
+_First automated release, see [GitHub Releases](https://github.com/warpnet/salt-lint/releases) for its notes._
+
 ### Deprecated
 - Drop Python 3.6 support ([#319](https://github.com/warpnet/salt-lint/pull/319)).
 
@@ -70,7 +74,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Rules 901-915 to check for deprecated states and state options ([#214](https://github.com/warpnet/salt-lint/pull/214)).
 - This `CHANGELOG.md` file to be able to list all notable changes for each version of **salt-lint** ([#223](https://github.com/warpnet/salt-lint/pull/223)).
 
-[Unreleased]: https://github.com/warpnet/salt-lint/compare/v0.9.2...HEAD
+[0.10.0]: https://github.com/warpnet/salt-lint/compare/v0.9.2...v0.10.0
 [0.9.2]: https://github.com/warpnet/salt-lint/compare/v0.9.1...v0.9.2]
 [0.9.1]: https://github.com/warpnet/salt-lint/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/warpnet/salt-lint/compare/v0.8.0...v0.9.0
